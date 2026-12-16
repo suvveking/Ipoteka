@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Ipoteka</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg-base: #0c120e;
+      --glass-bg: rgba(255, 255, 255, 0.065);
+      --glass-bg-hover: rgba(255, 255, 255, 0.11);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --glass-highlight: rgba(255, 255, 255, 0.25);
+      --text-primary: #ffffff;
+      --text-secondary: rgba(255, 255, 255, 0.58);
+      --emerald: #4ade80;
+      --emerald-bright: #5eead4;
+      --emerald-glow: rgba(74, 222, 128, 0.45);
+      --red: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 82% 14%, rgba(36, 94, 62, 0.55) 0%, transparent 48%),
+        radial-gradient(circle at 18% 82%, rgba(22, 68, 44, 0.45) 0%, transparent 52%),
+        linear-gradient(160deg, #101713 0%, #0b0f0d 55%, #111c16 100%);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      padding: 16px 18px 44px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 14px;
+    }
+
+    .settings-pill {
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-secondary);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .settings-pill:active {
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--text-primary);
+    }
+
+    .liquid-card {
+      position: relative;
+      background: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.11) 0%,
+        rgba(255, 255, 255, 0.04) 50%,
+        rgba(255, 255, 255, 0.07) 100%
+      );
+      backdrop-filter: blur(28px) saturate(140%);
+      -webkit-backdrop-filter: blur(28px) saturate(140%);
+      border-radius: 28px;
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        0 20px 45px rgba(0, 0, 0, 0.45),
+        inset 0 1px 1px var(--glass-highlight),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.04);
+      padding: 24px 22px 26px;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+
+    .liquid-card::before {
+      content: "";
+      position: absolute;
+      top: -40%;
+      right: -20%;
+      width: 220px;
+      height: 220px;
+      background: radial-gradient(circle, rgba(74, 222, 128, 0.18) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .card-label {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .paid-amount {
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: var(--text-primary);
+      line-height: 1.15;
+      margin-bottom: 6px;
+    }
+
+    .percent-text {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 22px;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      min-width: 10px;
+      background: linear-gradient(90deg, #34d399 0%, #6ee7b7 100%);
+      border-radius: 999px;
+      box-shadow: 0 0 14px var(--emerald-glow);
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .remaining-label {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .remaining-amount {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.3px;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 30px;
+    }
+
+    .glass-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 54px;
+      border-radius: 999px;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.11) 0%,
+        rgba(255, 255, 255, 0.04) 100%
+      );
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow:
+        0 8px 20px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.25);
+      color: var(--text-primary);
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .glass-btn:active {
+      transform: scale(0.96);
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .btn-icon-plus {
+      color: var(--emerald);
+      font-size: 20px;
+      font-weight: 500;
+      line-height: 1;
+    }
+
+    .btn-icon-minus {
+      color: rgba(255, 255, 255, 0.65);
+      font-size: 20px;
+      font-weight: 500;
+      line-height: 1;
+    }
+
+    .history-header {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 14px;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .history-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 2px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .history-row:last-child {
+      border-bottom: none;
+    }
+
+    .history-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .history-icon-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .history-date {
+      font-size: 15px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .history-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .history-amount {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .amount-plus {
+      color: var(--emerald);
+    }
+
+    .amount-minus {
+      color: var(--red);
+    }
+
+    .delete-item-btn {
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.3);
+      font-size: 14px;
+      padding: 4px 6px;
+      cursor: pointer;
+    }
+
+    .delete-item-btn:active {
+      color: var(--red);
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 14px;
+      padding: 28px 16px;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 20px;
+      border: 1px dashed rgba(255, 255, 255, 0.1);
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-glass {
+      width: 100%;
+      max-width: 340px;
+      background: linear-gradient(
+        145deg,
+        rgba(32, 44, 37, 0.92) 0%,
+        rgba(18, 24, 20, 0.96) 100%
+      );
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow:
+        0 24px 50px rgba(0, 0, 0, 0.65),
+        inset 0 1px 1px rgba(255, 255, 255, 0.25);
+      border-radius: 26px;
+      padding: 24px 20px;
+      text-align: center;
+    }
+
+    .modal-glass h3 {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: var(--text-primary);
+    }
+
+    .modal-glass input {
+      width: 100%;
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(0, 0, 0, 0.45);
+      color: var(--text-primary);
+      font-size: 22px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 18px;
+      outline: none;
+    }
+
+    .modal-glass input:focus {
+      border-color: var(--emerald);
+    }
+
+    .modal-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .modal-buttons button {
+      padding: 13px;
+      border-radius: 14px;
+      border: none;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-cancel {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-secondary);
+    }
+
+    .btn-save {
+      background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+      color: #051b11;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="top-bar">
+      <button class="settings-pill" onclick="openModal('total')">Сумма ипотеки</button>
+    </div>
+
+    <div class="liquid-card">
+      <div class="card-label">Внесено</div>
+      <div class="paid-amount" id="paidDisplay">0 ₽</div>
+      <div class="percent-text" id="percentDisplay">0% погашено</div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="progressBar"></div>
+      </div>
+
+      <div class="remaining-label">Осталось выплатить</div>
+      <div class="remaining-amount" id="remainingDisplay">0 ₽</div>
+    </div>
+
+    <div class="action-row">
+      <button class="glass-btn" onclick="openModal('plus')">
+        <span class="btn-icon-plus">+</span>
+        <span>Внести</span>
+      </button>
+      <button class="glass-btn" onclick="openModal('minus')">
+        <span class="btn-icon-minus">−</span>
+        <span>Убрать</span>
+      </button>
+    </div>
+
+    <div class="history-header">История операций</div>
+    <div class="history-list" id="historyList">
+      <div class="empty-state">Пока нет записей</div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-glass">
+      <h3 id="modalTitle">Внести платёж</h3>
+      <input type="number" id="amountInput" placeholder="0" inputmode="decimal">
+      <div class="modal-buttons">
+        <button class="btn-cancel" onclick="closeModal()">Отмена</button>
+        <button class="btn-save" onclick="confirmAction()">Готово</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+    if (tg.setHeaderColor) tg.setHeaderColor('#101713');
+    if (tg.setBackgroundColor) tg.setBackgroundColor('#0c120e');
+
+    let state = {
+      total: 1500000,
+      paid: 0,
+      history: []
+    };
+
+    let currentMode = 'plus';
+
+    const calendarSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3" ry="3"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>`;
+    const clockSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 14"></polyline></svg>`;
+
+    function formatMoney(num) {
+      return Math.round(num).toLocaleString('ru-RU') + ' ₽';
+    }
+
+    function formatDate() {
+      const now = new Date();
+      return now.toLocaleDateString('ru-RU', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric'
+      });
+    }
+
+    function saveState() {
+      const jsonStr = JSON.stringify(state);
+      localStorage.setItem('mortgage_data_v2', jsonStr);
+      if (tg.CloudStorage) {
+        tg.CloudStorage.setItem('mortgage_data_v2', jsonStr);
+      }
+    }
+
+    function loadState() {
+      if (tg.CloudStorage) {
+        tg.CloudStorage.getItem('mortgage_data_v2', (err, value) => {
+          if (!err && value) {
+            state = JSON.parse(value);
+          } else {
+            const local = localStorage.getItem('mortgage_data_v2');
+            if (local) state = JSON.parse(local);
+          }
+          render();
+        });
+      } else {
+        const local = localStorage.getItem('mortgage_data_v2');
+        if (local) state = JSON.parse(local);
+        render();
+      }
+    }
+
+    function deleteHistoryItem(index) {
+      const item = state.history[index];
+      if (!item) return;
+      if (item.type === 'plus') {
+        state.paid = Math.max(0, state.paid - item.amount);
+      } else {
+        state.paid += item.amount;
+      }
+      state.history.splice(index, 1);
+      saveState();
+      render();
+    }
+
+    function render() {
+      const remaining = Math.max(0, state.total - state.paid);
+      const rawPercent = state.total > 0 ? Math.min(100, (state.paid / state.total) * 100) : 0;
+      const displayPercent = rawPercent % 1 === 0 ? rawPercent.toFixed(0) : rawPercent.toFixed(1);
+
+      document.getElementById('paidDisplay').textContent = formatMoney(state.paid);
+      document.getElementById('remainingDisplay').textContent = formatMoney(remaining);
+      document.getElementById('percentDisplay').textContent = displayPercent + '% погашено';
+      document.getElementById('progressBar').style.width = (state.paid > 0 ? Math.max(4, rawPercent) : 0) + '%';
+
+      const listEl = document.getElementById('historyList');
+      if (!state.history.length) {
+        listEl.innerHTML = '<div class="empty-state">Пока нет записей</div>';
+        return;
+      }
+
+      listEl.innerHTML = state.history.map((item, idx) => `
+        <div class="history-row">
+          <div class="history-left">
+            <div class="history-icon-circle">
+              ${idx === 0 ? calendarSvg : clockSvg}
+            </div>
+            <span class="history-date">${item.date}</span>
+          </div>
+          <div class="history-right">
+            <span class="history-amount ${item.type === 'plus' ? 'amount-plus' : 'amount-minus'}">
+              ${item.type === 'plus' ? '+' : '−'}${formatMoney(item.amount)}
+            </span>
+            <button class="delete-item-btn" onclick="deleteHistoryItem(${idx})" title="Удалить">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openModal(mode) {
+      currentMode = mode;
+      const titleEl = document.getElementById('modalTitle');
+      const inputEl = document.getElementById('amountInput');
+
+      if (mode === 'plus') {
+        titleEl.textContent = 'Сколько внести?';
+        inputEl.value = '';
+      } else if (mode === 'minus') {
+        titleEl.textContent = 'Сколько убрать?';
+        inputEl.value = '';
+      } else if (mode === 'total') {
+        titleEl.textContent = 'Общая сумма ипотеки';
+        inputEl.value = state.total;
+      }
+
+      document.getElementById('modalOverlay').classList.add('active');
+      setTimeout(() => inputEl.focus(), 100);
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.remove('active');
+    }
+
+    function confirmAction() {
+      const val = parseFloat(document.getElementById('amountInput').value);
+      if (isNaN(val) || val <= 0) {
+        closeModal();
+        return;
+      }
+
+      if (tg.HapticFeedback) {
+        tg.HapticFeedback.impactOccurred('medium');
+      }
+
+      if (currentMode === 'plus') {
+        state.paid += val;
+        state.history.unshift({
+          date: formatDate(),
+          amount: val,
+          type: 'plus'
+        });
+      } else if (currentMode === 'minus') {
+        state.paid = Math.max(0, state.paid - val);
+        state.history.unshift({
+          date: formatDate(),
+          amount: val,
+          type: 'minus'
+        });
+      } else if (currentMode === 'total') {
+        state.total = val;
+      }
+
+      saveState();
+      render();
+      closeModal();
+    }
+
+    loadState();
+  </script>
+</body>
+</html>
