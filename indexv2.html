@@ -7,17 +7,18 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg-base: #0c120e;
-      --glass-bg: rgba(255, 255, 255, 0.065);
-      --glass-bg-hover: rgba(255, 255, 255, 0.11);
-      --glass-border: rgba(255, 255, 255, 0.14);
-      --glass-highlight: rgba(255, 255, 255, 0.25);
-      --text-primary: #ffffff;
-      --text-secondary: rgba(255, 255, 255, 0.58);
-      --emerald: #4ade80;
-      --emerald-bright: #5eead4;
-      --emerald-glow: rgba(74, 222, 128, 0.45);
-      --red: #f87171;
+      --bg-main: #f5f3ee;
+      --card-bg: #efede6;
+      --card-border: #e5e2d9;
+      --pill-beige: #f0dfd1;
+      --pill-beige-text: #4a3f35;
+      --pill-mint: #d7e5df;
+      --pill-mint-text: #1c5b41;
+      --emerald: #216e4e;
+      --track-bg: #e2dfd7;
+      --text-dark: #1d1e1c;
+      --text-muted: #6e6d68;
+      --red: #c94a4a;
     }
 
     * {
@@ -29,14 +30,9 @@
     }
 
     body {
-      background-color: var(--bg-base);
-      background-image:
-        radial-gradient(circle at 82% 14%, rgba(36, 94, 62, 0.55) 0%, transparent 48%),
-        radial-gradient(circle at 18% 82%, rgba(22, 68, 44, 0.45) 0%, transparent 52%),
-        linear-gradient(160deg, #101713 0%, #0b0f0d 55%, #111c16 100%);
-      background-attachment: fixed;
-      color: var(--text-primary);
-      padding: 16px 18px 44px;
+      background-color: var(--bg-main);
+      color: var(--text-dark);
+      padding: 14px 18px 44px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -50,6 +46,7 @@
       flex-direction: column;
     }
 
+    /* Верхняя кнопка "Сумма ипотеки" */
     .top-bar {
       display: flex;
       justify-content: flex-end;
@@ -57,212 +54,201 @@
     }
 
     .settings-pill {
-      background: rgba(255, 255, 255, 0.06);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      color: var(--text-secondary);
-      padding: 7px 14px;
+      position: relative;
+      overflow: hidden;
+      background-color: var(--pill-beige);
+      color: var(--pill-beige-text);
+      border: none;
+      padding: 8px 16px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 500;
       cursor: pointer;
-      transition: background 0.2s ease, color 0.2s ease;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease;
     }
 
     .settings-pill:active {
-      background: rgba(255, 255, 255, 0.14);
-      color: var(--text-primary);
+      transform: scale(0.92);
+      filter: brightness(0.95);
     }
 
-    .liquid-card {
-      position: relative;
-      background: linear-gradient(
-        145deg,
-        rgba(255, 255, 255, 0.11) 0%,
-        rgba(255, 255, 255, 0.04) 50%,
-        rgba(255, 255, 255, 0.07) 100%
-      );
-      backdrop-filter: blur(28px) saturate(140%);
-      -webkit-backdrop-filter: blur(28px) saturate(140%);
-      border-radius: 28px;
-      border: 1px solid var(--glass-border);
-      box-shadow:
-        0 20px 45px rgba(0, 0, 0, 0.45),
-        inset 0 1px 1px var(--glass-highlight),
-        inset 0 -1px 1px rgba(255, 255, 255, 0.04);
-      padding: 24px 22px 26px;
-      margin-bottom: 20px;
-      overflow: hidden;
+    /* Главная карточка */
+    .main-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 28px 22px 30px;
+      text-align: center;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 20px rgba(29, 30, 28, 0.03);
+      animation: cardAppear 0.5s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .liquid-card::before {
-      content: "";
-      position: absolute;
-      top: -40%;
-      right: -20%;
-      width: 220px;
-      height: 220px;
-      background: radial-gradient(circle, rgba(74, 222, 128, 0.18) 0%, transparent 70%);
-      pointer-events: none;
+    @keyframes cardAppear {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    .card-label {
+    .label-muted {
       font-size: 14px;
-      font-weight: 500;
-      color: var(--text-secondary);
+      font-weight: 400;
+      color: var(--text-muted);
       margin-bottom: 6px;
     }
 
     .paid-amount {
-      font-size: 36px;
+      font-size: 38px;
       font-weight: 700;
-      letter-spacing: -0.5px;
-      color: var(--text-primary);
+      letter-spacing: -0.6px;
+      color: var(--text-dark);
       line-height: 1.15;
-      margin-bottom: 6px;
+      margin-bottom: 12px;
+      font-variant-numeric: tabular-nums;
     }
 
-    .percent-text {
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--text-secondary);
-      margin-bottom: 20px;
+    .percent-badge {
+      display: inline-block;
+      background-color: var(--pill-mint);
+      color: var(--pill-mint-text);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 22px;
+      font-variant-numeric: tabular-nums;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
+    .percent-badge.bump {
+      transform: scale(1.08);
+    }
+
+    /* Полоса прогресса */
     .progress-track {
       width: 100%;
-      height: 10px;
-      background: rgba(255, 255, 255, 0.12);
+      height: 9px;
+      background-color: var(--track-bg);
       border-radius: 999px;
       overflow: hidden;
-      margin-bottom: 22px;
-      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4);
+      margin-bottom: 24px;
     }
 
     .progress-fill {
       height: 100%;
       width: 0%;
-      min-width: 10px;
-      background: linear-gradient(90deg, #34d399 0%, #6ee7b7 100%);
+      background-color: var(--emerald);
       border-radius: 999px;
-      box-shadow: 0 0 14px var(--emerald-glow);
-      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .remaining-label {
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--text-secondary);
-      margin-bottom: 4px;
+      transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .remaining-amount {
-      font-size: 24px;
+      font-size: 25px;
       font-weight: 700;
-      color: var(--text-primary);
+      color: var(--text-dark);
       letter-spacing: -0.3px;
+      font-variant-numeric: tabular-nums;
     }
 
-    .action-row {
+    /* Кнопки "+ Пополнить" и "−" */
+    .actions-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 14px;
-      margin-bottom: 30px;
+      margin-bottom: 22px;
     }
 
-    .glass-btn {
+    .action-btn {
       position: relative;
+      overflow: hidden;
+      height: 50px;
+      border-radius: 999px;
+      border: none;
+      font-size: 16px;
+      font-weight: 500;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      height: 54px;
-      border-radius: 999px;
-      background: linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.11) 0%,
-        rgba(255, 255, 255, 0.04) 100%
-      );
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      box-shadow:
-        0 8px 20px rgba(0, 0, 0, 0.35),
-        inset 0 1px 0.5px rgba(255, 255, 255, 0.25);
-      color: var(--text-primary);
-      font-size: 16px;
-      font-weight: 600;
       cursor: pointer;
-      transition: transform 0.12s ease, background 0.15s ease;
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
     }
 
-    .glass-btn:active {
-      transform: scale(0.96);
-      background: rgba(255, 255, 255, 0.16);
+    .action-btn:active {
+      transform: scale(0.92);
     }
 
-    .btn-icon-plus {
+    .btn-deposit {
+      background-color: var(--pill-mint);
+      color: var(--text-dark);
+    }
+
+    .btn-deposit .symbol {
       color: var(--emerald);
       font-size: 20px;
       font-weight: 500;
       line-height: 1;
     }
 
-    .btn-icon-minus {
-      color: rgba(255, 255, 255, 0.65);
+    .btn-withdraw {
+      background-color: var(--pill-beige);
+      color: var(--text-dark);
       font-size: 20px;
-      font-weight: 500;
-      line-height: 1;
     }
 
-    .history-header {
-      font-size: 18px;
+    /* Волна (ripple) при нажатии */
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.55);
+      transform: scale(0);
+      animation: rippleAnim 0.55s ease-out forwards;
+      pointer-events: none;
+    }
+
+    @keyframes rippleAnim {
+      to {
+        transform: scale(3.5);
+        opacity: 0;
+      }
+    }
+
+    /* Карточка истории операций */
+    .history-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 18px 20px;
+    }
+
+    .history-title {
+      font-size: 17px;
       font-weight: 600;
-      color: var(--text-primary);
+      color: var(--text-dark);
       margin-bottom: 14px;
     }
 
     .history-list {
       display: flex;
       flex-direction: column;
+      gap: 12px;
     }
 
     .history-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 14px 2px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 4px 0;
+      animation: rowSlideIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .history-row:last-child {
-      border-bottom: none;
-    }
-
-    .history-left {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .history-icon-circle {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--text-secondary);
-      flex-shrink: 0;
+    @keyframes rowSlideIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .history-date {
       font-size: 15px;
-      font-weight: 500;
-      color: rgba(255, 255, 255, 0.88);
+      color: var(--text-muted);
     }
 
     .history-right {
@@ -271,48 +257,53 @@
       gap: 10px;
     }
 
-    .history-amount {
+    .history-sum {
       font-size: 15px;
       font-weight: 600;
     }
 
-    .amount-plus {
+    .sum-plus {
       color: var(--emerald);
     }
 
-    .amount-minus {
+    .sum-minus {
       color: var(--red);
     }
 
-    .delete-item-btn {
+    /* Защита от случайного удаления (2 нажатия или подтверждение) */
+    .del-btn {
       background: transparent;
-      border: none;
-      color: rgba(255, 255, 255, 0.3);
-      font-size: 14px;
-      padding: 4px 6px;
+      border: 1px solid transparent;
+      color: #a8a59e;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 999px;
       cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
-    .delete-item-btn:active {
+    .del-btn.confirm-state {
+      background-color: #f8dada;
+      border-color: #eab8b8;
       color: var(--red);
+      transform: scale(1.05);
     }
 
-    .empty-state {
-      text-align: center;
-      color: var(--text-secondary);
+    .empty-text {
       font-size: 14px;
-      padding: 28px 16px;
-      background: rgba(255, 255, 255, 0.03);
-      border-radius: 20px;
-      border: 1px dashed rgba(255, 255, 255, 0.1);
+      color: var(--text-muted);
+      text-align: center;
+      padding: 12px 0 4px;
     }
 
+    /* Модальное окно ввода */
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      background: rgba(29, 30, 28, 0.45);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -322,73 +313,85 @@
 
     .modal-overlay.active {
       display: flex;
+      animation: fadeIn 0.2s ease;
     }
 
-    .modal-glass {
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-box {
       width: 100%;
       max-width: 340px;
-      background: linear-gradient(
-        145deg,
-        rgba(32, 44, 37, 0.92) 0%,
-        rgba(18, 24, 20, 0.96) 100%
-      );
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      box-shadow:
-        0 24px 50px rgba(0, 0, 0, 0.65),
-        inset 0 1px 1px rgba(255, 255, 255, 0.25);
-      border-radius: 26px;
-      padding: 24px 20px;
+      background-color: var(--bg-main);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 22px 20px;
       text-align: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+      animation: modalPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
-    .modal-glass h3 {
-      font-size: 18px;
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.9) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-box h3 {
+      font-size: 17px;
       font-weight: 600;
-      margin-bottom: 16px;
-      color: var(--text-primary);
+      margin-bottom: 14px;
+      color: var(--text-dark);
     }
 
-    .modal-glass input {
+    .modal-box input {
       width: 100%;
       padding: 14px;
       border-radius: 16px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(0, 0, 0, 0.45);
-      color: var(--text-primary);
+      border: 1px solid var(--card-border);
+      background-color: #ffffff;
+      color: var(--text-dark);
       font-size: 22px;
       font-weight: 700;
       text-align: center;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       outline: none;
+      transition: border-color 0.2s ease;
     }
 
-    .modal-glass input:focus {
+    .modal-box input:focus {
       border-color: var(--emerald);
     }
 
-    .modal-buttons {
+    .modal-actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
 
-    .modal-buttons button {
-      padding: 13px;
-      border-radius: 14px;
+    .modal-actions button {
+      padding: 12px;
+      border-radius: 999px;
       border: none;
       font-size: 15px;
       font-weight: 600;
       cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .modal-actions button:active {
+      transform: scale(0.94);
     }
 
     .btn-cancel {
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--text-secondary);
+      background-color: var(--card-bg);
+      color: var(--text-muted);
     }
 
-    .btn-save {
-      background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
-      color: #051b11;
+    .btn-ok {
+      background-color: var(--emerald);
+      color: #ffffff;
     }
   </style>
 </head>
@@ -396,46 +399,51 @@
 
   <div class="container">
     <div class="top-bar">
-      <button class="settings-pill" onclick="openModal('total')">Сумма ипотеки</button>
+      <button class="settings-pill" onclick="addRipple(event, this); openModal('total')">Сумма ипотеки</button>
     </div>
 
-    <div class="liquid-card">
-      <div class="card-label">Внесено</div>
+    <!-- Главная карточка -->
+    <div class="main-card">
+      <div class="label-muted">Внесено:</div>
       <div class="paid-amount" id="paidDisplay">0 ₽</div>
-      <div class="percent-text" id="percentDisplay">0% погашено</div>
+      <div class="percent-badge" id="percentDisplay">0% погашено</div>
 
       <div class="progress-track">
         <div class="progress-fill" id="progressBar"></div>
       </div>
 
-      <div class="remaining-label">Осталось выплатить</div>
+      <div class="label-muted">Осталось выплатить:</div>
       <div class="remaining-amount" id="remainingDisplay">0 ₽</div>
     </div>
 
-    <div class="action-row">
-      <button class="glass-btn" onclick="openModal('plus')">
-        <span class="btn-icon-plus">+</span>
-        <span>Внести</span>
+    <!-- Кнопки действий -->
+    <div class="actions-grid">
+      <button class="action-btn btn-deposit" onclick="addRipple(event, this); openModal('plus')">
+        <span class="symbol">+</span>
+        <span>Пополнить</span>
       </button>
-      <button class="glass-btn" onclick="openModal('minus')">
-        <span class="btn-icon-minus">−</span>
-        <span>Убрать</span>
+      <button class="action-btn btn-withdraw" onclick="addRipple(event, this); openModal('minus')">
+        <span>−</span>
       </button>
     </div>
 
-    <div class="history-header">История операций</div>
-    <div class="history-list" id="historyList">
-      <div class="empty-state">Пока нет записей</div>
+    <!-- История операций -->
+    <div class="history-card">
+      <div class="history-title">История операций</div>
+      <div class="history-list" id="historyList">
+        <div class="empty-text">Пока нет записей</div>
+      </div>
     </div>
   </div>
 
+  <!-- Модальное окно ввода -->
   <div class="modal-overlay" id="modalOverlay">
-    <div class="modal-glass">
-      <h3 id="modalTitle">Внести платёж</h3>
+    <div class="modal-box">
+      <h3 id="modalTitle">Пополнить</h3>
       <input type="number" id="amountInput" placeholder="0" inputmode="decimal">
-      <div class="modal-buttons">
+      <div class="modal-actions">
         <button class="btn-cancel" onclick="closeModal()">Отмена</button>
-        <button class="btn-save" onclick="confirmAction()">Готово</button>
+        <button class="btn-ok" onclick="confirmAction()">Готово</button>
       </div>
     </div>
   </div>
@@ -444,8 +452,8 @@
     const tg = window.Telegram.WebApp;
     tg.ready();
     tg.expand();
-    if (tg.setHeaderColor) tg.setHeaderColor('#101713');
-    if (tg.setBackgroundColor) tg.setBackgroundColor('#0c120e');
+    if (tg.setHeaderColor) tg.setHeaderColor('#f5f3ee');
+    if (tg.setBackgroundColor) tg.setBackgroundColor('#f5f3ee');
 
     let state = {
       total: 1500000,
@@ -453,10 +461,11 @@
       history: []
     };
 
+    let displayedPaid = 0;
+    let displayedRemaining = 0;
     let currentMode = 'plus';
-
-    const calendarSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3" ry="3"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>`;
-    const clockSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 14"></polyline></svg>`;
+    let pendingDeleteIndex = null;
+    let deleteResetTimer = null;
 
     function formatMoney(num) {
       return Math.round(num).toLocaleString('ru-RU') + ' ₽';
@@ -469,6 +478,49 @@
         month: '2-digit',
         year: 'numeric'
       });
+    }
+
+    /* Эффект волны на кнопках */
+    function addRipple(event, button) {
+      if (tg.HapticFeedback) {
+        tg.HapticFeedback.impactOccurred('light');
+      }
+      const circle = document.createElement('span');
+      const diameter = Math.max(button.clientWidth, button.clientHeight);
+      const radius = diameter / 2;
+      const rect = button.getBoundingClientRect();
+
+      circle.style.width = circle.style.height = `${diameter}px`;
+      circle.style.left = `${(event.clientX || rect.left + radius) - rect.left - radius}px`;
+      circle.style.top = `${(event.clientY || rect.top + radius) - rect.top - radius}px`;
+      circle.classList.add('ripple');
+
+      const existing = button.querySelector('.ripple');
+      if (existing) existing.remove();
+      button.appendChild(circle);
+    }
+
+    /* Плавная анимация накрутки цифр */
+    function animateValue(element, start, end, duration) {
+      if (start === end) {
+        element.textContent = formatMoney(end);
+        return;
+      }
+      const startTime = performance.now();
+      function update(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        // Плавное замедление в конце (easeOutQuart)
+        const ease = 1 - Math.pow(1 - progress, 4);
+        const current = start + (end - start) * ease;
+        element.textContent = formatMoney(current);
+        if (progress < 1) {
+          requestAnimationFrame(update);
+        } else {
+          element.textContent = formatMoney(end);
+        }
+      }
+      requestAnimationFrame(update);
     }
 
     function saveState() {
@@ -488,18 +540,42 @@
             const local = localStorage.getItem('mortgage_data_v2');
             if (local) state = JSON.parse(local);
           }
-          render();
+          render(true);
         });
       } else {
         const local = localStorage.getItem('mortgage_data_v2');
         if (local) state = JSON.parse(local);
-        render();
+        render(true);
       }
     }
 
-    function deleteHistoryItem(index) {
+    /* Защита от случайного удаления: 1-й клик просит подтверждение, 2-й удаляет */
+    function handleDeleteClick(index) {
+      if (tg.HapticFeedback) {
+        tg.HapticFeedback.impactOccurred('light');
+      }
+
+      if (pendingDeleteIndex === index) {
+        clearTimeout(deleteResetTimer);
+        pendingDeleteIndex = null;
+        executeDelete(index);
+      } else {
+        pendingDeleteIndex = index;
+        renderHistoryOnly();
+        clearTimeout(deleteResetTimer);
+        deleteResetTimer = setTimeout(() => {
+          pendingDeleteIndex = null;
+          renderHistoryOnly();
+        }, 3000);
+      }
+    }
+
+    function executeDelete(index) {
       const item = state.history[index];
       if (!item) return;
+      if (tg.HapticFeedback) {
+        tg.HapticFeedback.notificationOccurred('warning');
+      }
       if (item.type === 'plus') {
         state.paid = Math.max(0, state.paid - item.amount);
       } else {
@@ -507,41 +583,67 @@
       }
       state.history.splice(index, 1);
       saveState();
-      render();
+      render(true);
     }
 
-    function render() {
-      const remaining = Math.max(0, state.total - state.paid);
-      const rawPercent = state.total > 0 ? Math.min(100, (state.paid / state.total) * 100) : 0;
-      const displayPercent = rawPercent % 1 === 0 ? rawPercent.toFixed(0) : rawPercent.toFixed(1);
-
-      document.getElementById('paidDisplay').textContent = formatMoney(state.paid);
-      document.getElementById('remainingDisplay').textContent = formatMoney(remaining);
-      document.getElementById('percentDisplay').textContent = displayPercent + '% погашено';
-      document.getElementById('progressBar').style.width = (state.paid > 0 ? Math.max(4, rawPercent) : 0) + '%';
-
+    function renderHistoryOnly() {
       const listEl = document.getElementById('historyList');
       if (!state.history.length) {
-        listEl.innerHTML = '<div class="empty-state">Пока нет записей</div>';
+        listEl.innerHTML = '<div class="empty-text">Пока нет записей</div>';
         return;
       }
 
-      listEl.innerHTML = state.history.map((item, idx) => `
-        <div class="history-row">
-          <div class="history-left">
-            <div class="history-icon-circle">
-              ${idx === 0 ? calendarSvg : clockSvg}
-            </div>
+      listEl.innerHTML = state.history.map((item, idx) => {
+        const isConfirm = pendingDeleteIndex === idx;
+        return `
+          <div class="history-row">
             <span class="history-date">${item.date}</span>
+            <div class="history-right">
+              <span class="history-sum ${item.type === 'plus' ? 'sum-plus' : 'sum-minus'}">
+                ${item.type === 'plus' ? '+' : '−'}${formatMoney(item.amount)}
+              </span>
+              <button
+                class="del-btn ${isConfirm ? 'confirm-state' : ''}"
+                onclick="handleDeleteClick(${idx})"
+                title="Удалить"
+              >
+                ${isConfirm ? 'Удалить?' : '✕'}
+              </button>
+            </div>
           </div>
-          <div class="history-right">
-            <span class="history-amount ${item.type === 'plus' ? 'amount-plus' : 'amount-minus'}">
-              ${item.type === 'plus' ? '+' : '−'}${formatMoney(item.amount)}
-            </span>
-            <button class="delete-item-btn" onclick="deleteHistoryItem(${idx})" title="Удалить">✕</button>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
+    }
+
+    function render(animate = false) {
+      const targetPaid = state.paid;
+      const targetRemaining = Math.max(0, state.total - state.paid);
+      const rawPercent = state.total > 0 ? Math.min(100, (state.paid / state.total) * 100) : 0;
+      const displayPercent = rawPercent % 1 === 0 ? rawPercent.toFixed(0) : rawPercent.toFixed(1);
+
+      const paidEl = document.getElementById('paidDisplay');
+      const remEl = document.getElementById('remainingDisplay');
+      const badgeEl = document.getElementById('percentDisplay');
+
+      if (animate) {
+        animateValue(paidEl, displayedPaid, targetPaid, 650);
+        animateValue(remEl, displayedRemaining, targetRemaining, 650);
+        badgeEl.classList.remove('bump');
+        void badgeEl.offsetWidth;
+        badgeEl.classList.add('bump');
+        setTimeout(() => badgeEl.classList.remove('bump'), 300);
+      } else {
+        paidEl.textContent = formatMoney(targetPaid);
+        remEl.textContent = formatMoney(targetRemaining);
+      }
+
+      displayedPaid = targetPaid;
+      displayedRemaining = targetRemaining;
+
+      badgeEl.textContent = displayPercent + '% погашено';
+      document.getElementById('progressBar').style.width = (state.paid > 0 ? Math.max(5, rawPercent) : 0) + '%';
+
+      renderHistoryOnly();
     }
 
     function openModal(mode) {
@@ -550,18 +652,18 @@
       const inputEl = document.getElementById('amountInput');
 
       if (mode === 'plus') {
-        titleEl.textContent = 'Сколько внести?';
+        titleEl.textContent = 'Пополнить';
         inputEl.value = '';
       } else if (mode === 'minus') {
-        titleEl.textContent = 'Сколько убрать?';
+        titleEl.textContent = 'Убрать сумму';
         inputEl.value = '';
       } else if (mode === 'total') {
-        titleEl.textContent = 'Общая сумма ипотеки';
+        titleEl.textContent = 'Сумма ипотеки';
         inputEl.value = state.total;
       }
 
       document.getElementById('modalOverlay').classList.add('active');
-      setTimeout(() => inputEl.focus(), 100);
+      setTimeout(() => inputEl.focus(), 120);
     }
 
     function closeModal() {
@@ -576,7 +678,7 @@
       }
 
       if (tg.HapticFeedback) {
-        tg.HapticFeedback.impactOccurred('medium');
+        tg.HapticFeedback.notificationOccurred('success');
       }
 
       if (currentMode === 'plus') {
@@ -598,7 +700,7 @@
       }
 
       saveState();
-      render();
+      render(true);
       closeModal();
     }
 
